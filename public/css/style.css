@@ -259,7 +259,8 @@ a { color: inherit; text-decoration: none; }
   align-items: start;
 }
 .weight-form { max-width: none; }
-.weight-chart-card { max-width: none; min-height: 300px; }
+.weight-chart-card { max-width: none; }
+.chart-wrap { position: relative; height: 320px; width: 100%; }
 
 .records-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .records-table th,

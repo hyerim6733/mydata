@@ -32,7 +32,9 @@
     <% if (chartData.length === 0) { %>
       <p style="color:#636e72;">아직 기록이 없습니다. 첫 기록을 추가해보세요.</p>
     <% } else { %>
-      <canvas id="weightChart" height="120"></canvas>
+      <div class="chart-wrap">
+        <canvas id="weightChart"></canvas>
+      </div>
     <% } %>
   </div>
 </div>
