@@ -1,0 +1,90 @@
+<div class="page-header">
+  <h1>💪 건강 기록</h1>
+  <a href="/events/new" class="btn btn-primary" style="visibility:hidden;">+ </a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash flash-error"><%= error %></div>
+<% } %>
+
+<div class="health-items-bar">
+  <span class="label">체크 항목:</span>
+  <% items.forEach(function(item) { %>
+    <span class="health-item-chip">
+      <span><%= item.icon || '•' %></span>
+      <span><%= item.name %></span>
+      <form action="/health/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('항목 &#34;<%= item.name %>&#34;을 삭제하면 관련 체크 기록도 모두 삭제됩니다. 계속할까요?');" style="display:inline;">
+        <button type="submit" title="삭제">×</button>
+      </form>
+    </span>
+  <% }); %>
+
+  <form action="/health/items" method="POST" class="add-item-form">
+    <input type="text" name="icon" class="icon-input" placeholder="🏃" maxlength="4">
+    <input type="text" name="name" class="name-input" placeholder="새 항목 이름" required maxlength="50">
+    <button type="submit" class="btn btn-primary" style="padding:6px 12px; font-size:13px;">+ 추가</button>
+  </form>
+</div>
+
+<div class="calendar-toolbar">
+  <h2><%= year %>년 <%= month %>월</h2>
+  <div class="calendar-nav">
+    <a href="?year=<%= prev.year %>&month=<%= prev.month %>">‹ 이전</a>
+    <a href="/health">오늘</a>
+    <a href="?year=<%= next.year %>&month=<%= next.month %>">다음 ›</a>
+  </div>
+</div>
+
+<div class="calendar health-calendar">
+  <div class="calendar-weekdays">
+    <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+  </div>
+  <div class="calendar-grid">
+    <% cells.forEach(function(cell) { %>
+      <% if (!cell.date) { %>
+        <div class="calendar-cell empty"></div>
+      <% } else { %>
+        <div class="calendar-cell <%= cell.isToday ? 'today' : '' %>">
+          <span class="day-number"><%= cell.day %></span>
+          <div class="health-toggles">
+            <% items.forEach(function(item) { %>
+              <button
+                type="button"
+                class="health-toggle <%= cell.checks[item.id] ? 'checked' : '' %>"
+                data-date="<%= cell.date %>"
+                data-item-id="<%= item.id %>"
+                title="<%= item.name %>"
+              ><%= item.icon || '•' %></button>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+    <% }); %>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.health-toggle').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (btn.classList.contains('loading')) return;
+      btn.classList.add('loading');
+      try {
+        const res = await fetch('/health/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: btn.dataset.date,
+            item_id: btn.dataset.itemId,
+          }),
+        });
+        if (!res.ok) throw new Error('요청 실패');
+        const json = await res.json();
+        btn.classList.toggle('checked', json.checked);
+      } catch (err) {
+        alert('변경 실패: ' + err.message);
+      } finally {
+        btn.classList.remove('loading');
+      }
+    });
+  });
+</script>

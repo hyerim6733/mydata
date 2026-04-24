@@ -1,0 +1,37 @@
+<div class="page-header">
+  <h1>📅 일정 캘린더</h1>
+  <a href="/events/new?date=<%= todayISO %>" class="btn btn-primary">+ 일정 추가</a>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash flash-error"><%= error %></div>
+<% } %>
+
+<div class="calendar-toolbar">
+  <h2><%= year %>년 <%= month %>월</h2>
+  <div class="calendar-nav">
+    <a href="?year=<%= prev.year %>&month=<%= prev.month %>">‹ 이전</a>
+    <a href="/">오늘</a>
+    <a href="?year=<%= next.year %>&month=<%= next.month %>">다음 ›</a>
+  </div>
+</div>
+
+<div class="calendar">
+  <div class="calendar-weekdays">
+    <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+  </div>
+  <div class="calendar-grid">
+    <% cells.forEach(function(cell) { %>
+      <% if (!cell.date) { %>
+        <div class="calendar-cell empty"></div>
+      <% } else { %>
+        <div class="calendar-cell <%= cell.isToday ? 'today' : '' %>">
+          <span class="day-number"><%= cell.day %></span>
+          <% (cell.events || []).forEach(function(ev) { %>
+            <a href="/events/<%= ev.id %>" class="event-pill" title="<%= ev.title %>"><%= ev.title %></a>
+          <% }); %>
+        </div>
+      <% } %>
+    <% }); %>
+  </div>
+</div>

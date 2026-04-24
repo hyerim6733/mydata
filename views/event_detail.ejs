@@ -1,0 +1,18 @@
+<div class="page-header">
+  <h1><%= event.title %></h1>
+  <a href="/" class="btn btn-secondary">← 캘린더로</a>
+</div>
+
+<div class="card">
+  <div class="detail-meta">
+    <div>🕒 <%= formattedTime %></div>
+  </div>
+
+  <div class="detail-content"><%= event.content || '(내용 없음)' %></div>
+
+  <div class="detail-actions">
+    <form action="/events/<%= event.id %>/delete" method="POST" onsubmit="return confirm('이 일정을 삭제할까요?');" style="display:inline;">
+      <button type="submit" class="btn btn-danger">삭제</button>
+    </form>
+  </div>
+</div>

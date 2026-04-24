@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | MyData</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">MyData</a>
+      <div class="header-user">안녕하세요 👋</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <li><a href="/" class="<%= active === 'calendar' ? 'active' : '' %>">📅 일정 캘린더</a></li>
+          <li><a href="/weight" class="<%= active === 'weight' ? 'active' : '' %>">⚖️ 몸무게 관리</a></li>
+          <li><a href="/health" class="<%= active === 'health' ? 'active' : '' %>">💪 건강 기록</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <%- body %>
+    </main>
+  </div>
+</body>
+</html>

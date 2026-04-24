@@ -1,0 +1,105 @@
+<div class="page-header">
+  <h1>⚖️ 몸무게 관리</h1>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash flash-error"><%= error %></div>
+<% } %>
+
+<div class="weight-layout">
+  <form action="/weight" method="POST" class="card weight-form">
+    <h3 style="margin-bottom:14px;">기록하기</h3>
+    <div class="form-group">
+      <label for="recorded_date">날짜</label>
+      <input type="date" id="recorded_date" name="recorded_date" required value="<%= todayDate %>">
+    </div>
+    <div class="form-group">
+      <label for="weight">몸무게 (kg)</label>
+      <input type="number" id="weight" name="weight" step="0.01" min="0" max="999" required placeholder="예: 72.5">
+    </div>
+    <div class="form-group">
+      <label for="memo">메모 (선택)</label>
+      <input type="text" id="memo" name="memo" maxlength="200" placeholder="아침 공복 등">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">저장</button>
+    </div>
+    <p style="margin-top:10px; font-size:12px; color:#636e72;">같은 날짜로 저장하면 덮어쓰기 됩니다.</p>
+  </form>
+
+  <div class="card weight-chart-card">
+    <h3 style="margin-bottom:14px;">최근 변화 (90일)</h3>
+    <% if (chartData.length === 0) { %>
+      <p style="color:#636e72;">아직 기록이 없습니다. 첫 기록을 추가해보세요.</p>
+    <% } else { %>
+      <canvas id="weightChart" height="120"></canvas>
+    <% } %>
+  </div>
+</div>
+
+<% if (records.length > 0) { %>
+<div class="card" style="margin-top:20px; max-width:none;">
+  <h3 style="margin-bottom:14px;">전체 기록</h3>
+  <table class="records-table">
+    <thead>
+      <tr>
+        <th>날짜</th>
+        <th>몸무게 (kg)</th>
+        <th>메모</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% records.forEach(function(r) { %>
+        <tr>
+          <td><%= r.recorded_date %></td>
+          <td><%= r.weight %></td>
+          <td><%= r.memo || '' %></td>
+          <td>
+            <form action="/weight/<%= r.id %>/delete" method="POST" onsubmit="return confirm('삭제할까요?');" style="display:inline;">
+              <button type="submit" class="btn btn-danger" style="padding:4px 10px; font-size:12px;">삭제</button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (chartData.length > 0) { %>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const chartData = <%- JSON.stringify(chartData) %>;
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: chartData.map(d => d.date),
+      datasets: [{
+        label: '몸무게 (kg)',
+        data: chartData.map(d => d.weight),
+        borderColor: '#0984e3',
+        backgroundColor: 'rgba(9, 132, 227, 0.1)',
+        tension: 0.2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: false,
+          title: { display: true, text: 'kg' }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+<% } %>
